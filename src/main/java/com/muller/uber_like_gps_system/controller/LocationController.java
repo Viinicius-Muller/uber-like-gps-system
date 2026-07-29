@@ -1,13 +1,17 @@
 package com.muller.uber_like_gps_system.controller;
 
 import com.muller.uber_like_gps_system.dto.SendLocationDTO;
+import com.muller.uber_like_gps_system.model.DeviceLocation;
+import com.muller.uber_like_gps_system.repository.DeviceRepository;
 import com.muller.uber_like_gps_system.service.LocationProducerService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.geo.Distance;
+import org.springframework.data.geo.Metrics;
+import org.springframework.data.geo.Point;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/location")
@@ -15,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class LocationController {
 
     private final LocationProducerService locationProducerService;
+    private final DeviceRepository deviceRepository;
 
     @PostMapping("/ping")
     public ResponseEntity<String> sendDeviceLocation(@RequestBody SendLocationDTO dto) {
@@ -22,4 +27,24 @@ public class LocationController {
         return ResponseEntity.ok("Device location sent to Kafka");
     }
 
+    @GetMapping("/device/{id}")
+    public ResponseEntity<List<DeviceLocation>> getLocationsByDeviceId(@PathVariable String id) {
+        List<DeviceLocation> deviceLocations = deviceRepository.findByDeviceIdOrderByTimestampDesc(id);
+        return ResponseEntity.ok(deviceLocations);
+    }
+
+    @GetMapping("/nearby")
+    public ResponseEntity<List<DeviceLocation>> getNearbyDrivers(
+            @RequestParam double lat,
+            @RequestParam double lon,
+            @RequestParam double radiusKm) {
+
+        // Spring Data Point requires (Longitude, Latitude)
+        Point searchPoint = new Point(lon, lat);
+        Distance searchRadius = new Distance(radiusKm, Metrics.KILOMETERS);
+
+        List<DeviceLocation> nearbyLocations = deviceRepository.findByCoordinatesNear(searchPoint, searchRadius);
+
+        return ResponseEntity.ok(nearbyLocations);
+    }
 }
