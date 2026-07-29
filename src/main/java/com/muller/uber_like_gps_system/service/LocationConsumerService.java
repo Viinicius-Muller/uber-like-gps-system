@@ -3,6 +3,7 @@ package com.muller.uber_like_gps_system.service;
 import com.muller.uber_like_gps_system.dto.SendLocationDTO;
 import com.muller.uber_like_gps_system.model.DeviceLocation;
 import com.muller.uber_like_gps_system.repository.DeviceRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +18,7 @@ public class LocationConsumerService {
     private final DeviceRepository deviceRepository;
 
     @KafkaListener(topics = "device-locations", groupId = "gps-group")
-    public void consumeLocation(SendLocationDTO dto) {
+    public void consumeLocation(@Valid SendLocationDTO dto) {
         DeviceLocation deviceLocation = new DeviceLocation(dto);
         log.info("Received location update from device {} at {}, on {}",
                 deviceLocation.getDeviceId(), deviceLocation.getTimestamp(), deviceLocation.getCoordinates());

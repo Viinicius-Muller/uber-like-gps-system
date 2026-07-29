@@ -11,6 +11,7 @@ import org.springframework.data.geo.Point;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -22,7 +23,7 @@ public class LocationController {
     private final DeviceRepository deviceRepository;
 
     @PostMapping("/ping")
-    public ResponseEntity<String> sendDeviceLocation(@RequestBody SendLocationDTO dto) {
+    public ResponseEntity<String> sendDeviceLocation(@RequestBody @Valid SendLocationDTO dto) {
         locationProducerService.sendLocation(dto);
         return ResponseEntity.ok("Device location sent to Kafka");
     }
