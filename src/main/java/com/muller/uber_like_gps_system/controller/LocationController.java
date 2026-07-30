@@ -24,7 +24,9 @@ public class LocationController {
 
     @PostMapping("/ping")
     public ResponseEntity<String> sendDeviceLocation(@RequestBody @Valid SendLocationDTO dto) {
-        locationProducerService.sendLocation(dto);
+        // Loads Timestamp from server
+        SendLocationDTO serverStampedDto = new SendLocationDTO(dto);
+        locationProducerService.sendLocation(serverStampedDto);
         return ResponseEntity.ok("Device location sent to Kafka");
     }
 

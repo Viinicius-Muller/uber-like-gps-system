@@ -21,8 +21,6 @@ import java.time.Instant;
 public class DeviceLocation {
 
     @Id
-    private String id;
-
     private String deviceId;
 
     @GeoSpatialIndexed(type = GeoSpatialIndexType.GEO_2DSPHERE)
@@ -32,7 +30,6 @@ public class DeviceLocation {
 
     public DeviceLocation(SendLocationDTO dto) {
         this(
-                null,
                 dto.deviceId(),
                 new GeoJsonPoint(dto.longitude(), dto.latitude()),
                 Instant.now()

@@ -11,11 +11,12 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class LocationProducerService {
 
+    private static final String TOPIC = "device-locations";
     private static final Logger log = LoggerFactory.getLogger(LocationProducerService.class);
     private final KafkaTemplate<String, SendLocationDTO> kafkaTemplate;
 
     public void sendLocation(SendLocationDTO dto) {
-        log.info("Sending device location message to Kafka");
-        kafkaTemplate.send("device-locations", dto.deviceId(), dto);
+        log.info("Sending device location message to Kafka: "+dto.deviceId());
+        kafkaTemplate.send(TOPIC, dto.deviceId(), dto);
     }
 }
