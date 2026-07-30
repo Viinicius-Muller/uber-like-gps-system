@@ -4,19 +4,24 @@ import com.muller.uber_like_gps_system.dto.SendLocationDTO;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 public class LocationProducerService {
 
-    private static final String TOPIC = "device-locations";
     private static final Logger log = LoggerFactory.getLogger(LocationProducerService.class);
+    private final String topic;
     private final KafkaTemplate<String, SendLocationDTO> kafkaTemplate;
+
+    public LocationProducerService(@Value("${kafka.topic}") String topic, KafkaTemplate<String, SendLocationDTO> kafkaTemplate) {
+        this.topic = topic;
+        this.kafkaTemplate = kafkaTemplate;
+    }
 
     public void sendLocation(SendLocationDTO dto) {
         log.info("Sending device location message to Kafka: "+dto.deviceId());
-        kafkaTemplate.send(TOPIC, dto.deviceId(), dto);
+        kafkaTemplate.send(topic, dto.deviceId(), dto);
     }
 }

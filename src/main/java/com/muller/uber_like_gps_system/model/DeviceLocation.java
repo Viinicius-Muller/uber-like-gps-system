@@ -24,15 +24,7 @@ public class DeviceLocation {
     private String deviceId;
 
     @GeoSpatialIndexed(type = GeoSpatialIndexType.GEO_2DSPHERE)
-    private GeoJsonPoint coordinates; // stores coordinates in [lat, long]
+    private GeoJsonPoint coordinates; // stores coordinates in [lng, lat]
 
     private Instant timestamp;
-
-    public DeviceLocation(SendLocationDTO dto) {
-        this(
-                dto.deviceId(),
-                new GeoJsonPoint(dto.longitude(), dto.latitude()),
-                Instant.now()
-        );
-    }
 }

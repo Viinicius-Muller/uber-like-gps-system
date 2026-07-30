@@ -9,11 +9,11 @@ import java.time.Instant;
 public record SendLocationDTO(
         @NotBlank(message = "deviceId must not be blank")
         String deviceId,
-        @DecimalMin(value = "-90", message = "Latitude limit's are between 90 and -90")
-        @DecimalMax(value = "90", message = "Latitude limit's are between 90 and -90")
+        @DecimalMin(value = "-90", message = "Latitude limits are between 90 and -90")
+        @DecimalMax(value = "90", message = "Latitude limits are between 90 and -90")
         double latitude,
-        @DecimalMin(value = "-180", message = "Longitute limit's are between 180 and -180")
-        @DecimalMax(value = "180", message = "Longitute limit's are between 180 and -180")
+        @DecimalMin(value = "-180", message = "Longitude limits are between 180 and -180")
+        @DecimalMax(value = "180", message = "Longitude limits are between 180 and -180")
         double longitude,
         Instant timestamp
 ) {

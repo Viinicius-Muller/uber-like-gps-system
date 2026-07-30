@@ -36,7 +36,7 @@ public class LocationConsumerService {
             new AtomicReference<>(new ConcurrentHashMap<>());
 
     // Receives a Batch of Locations
-    @KafkaListener(topics = "device-locations", groupId = "gps-group")
+    @KafkaListener(topics = "${kafka.topic}", groupId = "${spring.kafka.consumer.group-id}")
     public void consumeLocationBatch(List<SendLocationDTO> locations) {
         log.info("Received batch of {} location pings from Kafka", locations.size());
 
