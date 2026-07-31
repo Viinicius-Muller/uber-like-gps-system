@@ -60,17 +60,19 @@ public class LocationConsumerService {
             return;
         }
 
+        List<DeviceLocation> deviceLocations = toFlush.values().stream().map((dto) -> {
+            DeviceLocation deviceLocation = new DeviceLocation();
+
+            deviceLocation.setDeviceId(dto.deviceId());
+            deviceLocation.setCoordinates(new GeoJsonPoint(dto.longitude(), dto.latitude()));
+            deviceLocation.setTimestamp(dto.timestamp());
+
+            return deviceLocation;
+        }).toList();
+
         BulkOperations bulkOps = mongoTemplate.bulkOps(BulkOperations.BulkMode.UNORDERED, DeviceLocation.class);
 
-        for (SendLocationDTO latestEvent : toFlush.values()) {
-            Query query = new Query(Criteria.where("deviceId").is(latestEvent.deviceId()));
-
-            Update update = new Update()
-                    .set("coordinates", new GeoJsonPoint(latestEvent.longitude(), latestEvent.latitude()))
-                    .set("timestamp", latestEvent.timestamp());
-
-            bulkOps.upsert(query, update);
-        }
+        bulkOps.insert(deviceLocations);
 
         bulkOps.execute();
         log.info("Flushed {} device locations to MongoDB", toFlush.size());

@@ -21,6 +21,8 @@ import java.time.Instant;
 public class DeviceLocation {
 
     @Id
+    private String id;
+
     private String deviceId;
 
     @GeoSpatialIndexed(type = GeoSpatialIndexType.GEO_2DSPHERE)
