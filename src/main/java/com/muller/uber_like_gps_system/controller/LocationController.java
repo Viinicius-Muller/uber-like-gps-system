@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import java.time.Duration;
 import java.util.List;
 
 @RestController
@@ -40,13 +41,16 @@ public class LocationController {
     public ResponseEntity<List<DeviceLocation>> getNearbyDrivers(
             @RequestParam double lat,
             @RequestParam double lon,
-            @RequestParam double radiusKm) {
+            @RequestParam double radiusKm,
+            @RequestParam(defaultValue = "2") long withinMinutes) {
 
         // Spring Data Point requires (Longitude, Latitude)
         Point searchPoint = new Point(lon, lat);
         Distance searchRadius = new Distance(radiusKm, Metrics.KILOMETERS);
+        Duration within = Duration.ofMinutes(withinMinutes);
 
-        List<DeviceLocation> nearbyLocations = deviceRepository.findByCoordinatesNear(searchPoint, searchRadius);
+        List<DeviceLocation> nearbyLocations =
+                deviceRepository.findNearbyLatestLocations(searchPoint, searchRadius, within);
 
         return ResponseEntity.ok(nearbyLocations);
     }
