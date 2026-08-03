@@ -22,6 +22,11 @@ public class LocationProducerService {
 
     public void sendLocation(SendLocationDTO dto) {
         log.info("Sending device location message to Kafka: "+dto.deviceId());
-        kafkaTemplate.send(topic, dto.deviceId(), dto);
+        kafkaTemplate.send(topic, dto.deviceId(), dto)
+                .whenComplete((result, ex) -> {
+                    if (ex != null) {
+                        log.error("Failed to send location for device {}", dto.deviceId(), ex);
+                    }
+                });
     }
 }

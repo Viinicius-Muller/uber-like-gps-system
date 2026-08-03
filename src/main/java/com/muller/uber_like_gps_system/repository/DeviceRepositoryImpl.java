@@ -26,12 +26,12 @@ public class DeviceRepositoryImpl implements DeviceRepositoryCustom {
         Instant cutoff = Instant.now().minus(within);
 
         Aggregation aggregation = Aggregation.newAggregation(
-                Aggregation.match(Criteria.where("timestamp").gte(cutoff)),
-                Aggregation.sort(Sort.Direction.DESC, "timestamp"),
+                Aggregation.match(Criteria.where("coordinates").withinSphere(new Circle(point, radius))), // Most selective filter
+                Aggregation.match(Criteria.where("timestamp").gte(cutoff)), // Timestamp range
+                Aggregation.sort(Sort.Direction.DESC, "timestamp"), // Order by timestamp
                 Aggregation.group("deviceId")
-                        .first(Aggregation.ROOT).as("latest"),
-                Aggregation.replaceRoot("latest"),
-                Aggregation.match(Criteria.where("coordinates").withinSphere(new Circle(point, radius)))
+                        .first(Aggregation.ROOT).as("latest"), // Select the latest coord from a device
+                Aggregation.replaceRoot("latest")
         );
 
         return mongoTemplate.aggregate(

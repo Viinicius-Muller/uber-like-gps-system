@@ -1,12 +1,12 @@
 package com.muller.uber_like_gps_system.model;
 
-import com.muller.uber_like_gps_system.dto.SendLocationDTO;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.GeoSpatialIndexType;
 import org.springframework.data.mongodb.core.index.GeoSpatialIndexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -14,6 +14,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.Instant;
 
 @Document(collection = "device_locations")
+@CompoundIndex(name = "device_time_idx", def = "{'deviceId': 1, 'timestamp': -1}")
 @Getter
 @Setter
 @AllArgsConstructor
