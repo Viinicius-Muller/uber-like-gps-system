@@ -17,6 +17,12 @@ public record SendLocationDTO(
         double longitude,
         Instant timestamp
 ) {
+        public SendLocationDTO {
+                if (timestamp == null) {
+                        timestamp = Instant.now();
+                }
+        }
+
         public SendLocationDTO(SendLocationDTO dto) {
                 this(dto.deviceId,
                         dto.latitude,
