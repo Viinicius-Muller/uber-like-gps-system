@@ -41,7 +41,7 @@ class SendLocationDTOTest {
 
     @Test
     void copyConstructorReplacesClientTimestampWithServerTime() {
-        SendLocationDTO client = new SendLocationDTO("d1", 10, 20, Instant.parse("2020-01-01T00:00:00Z"));
+        SendLocationDTO client = new SendLocationDTO("d1", 10.0, 20.0, Instant.parse("2020-01-01T00:00:00Z"));
 
         SendLocationDTO stamped = new SendLocationDTO(client);
 
@@ -51,7 +51,7 @@ class SendLocationDTOTest {
 
     @Test
     void defaultsTimestampWhenConstructedWithNull() {
-        SendLocationDTO dto = new SendLocationDTO("d1", 10, 20, null);
+        SendLocationDTO dto = new SendLocationDTO("d1", 10.0, 20.0, null);
 
         assertNotNull(dto.timestamp());
     }
