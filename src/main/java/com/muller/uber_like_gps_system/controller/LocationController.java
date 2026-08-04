@@ -5,6 +5,10 @@ import com.muller.uber_like_gps_system.model.DeviceLocation;
 import com.muller.uber_like_gps_system.repository.DeviceRepository;
 import com.muller.uber_like_gps_system.service.LocationProducerService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.geo.Distance;
 import org.springframework.data.geo.Metrics;
 import org.springframework.data.geo.Point;
@@ -32,8 +36,15 @@ public class LocationController {
     }
 
     @GetMapping("/device/{id}")
-    public ResponseEntity<List<DeviceLocation>> getLocationsByDeviceId(@PathVariable String id) {
-        List<DeviceLocation> deviceLocations = deviceRepository.findByDeviceIdOrderByTimestampDesc(id);
+    public ResponseEntity<Page<DeviceLocation>> getLocationsByDeviceId(@PathVariable String id,
+                                                                       @RequestParam(defaultValue = "0") int page,
+                                                                       @RequestParam(defaultValue = "10") int size,
+                                                                       @RequestParam(defaultValue = "timestamp") String sortBy,
+                                                                       @RequestParam(defaultValue = "DESC") String direction) {
+        Sort sort = Sort.by(Sort.Direction.fromString(direction), sortBy);
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<DeviceLocation> deviceLocations = deviceRepository.findByDeviceId(id, pageable);
         return ResponseEntity.ok(deviceLocations);
     }
 
